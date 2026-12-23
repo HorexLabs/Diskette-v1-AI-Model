@@ -1,0 +1,50 @@
+{
+  "model": "Diskette v1",
+  "author": "HorexLabs",
+  "license": "CC-BY-NC-4.0",
+  "active_params": 720000,
+  "pure_fp16_bytes": 1440000,
+  "tensors": 138,
+  "architecture": {
+    "vocab": 256,
+    "tokenization": "raw UTF-8 bytes",
+    "tied_embeddings": true,
+    "d_model": 96,
+    "d_inner": 192,
+    "d_state": 64,
+    "d_conv": 4,
+    "mamba2_heads": 12,
+    "gqa_heads": 4,
+    "gqa_kv_heads": 2,
+    "prelude": "1x Mamba-2 + 1x GQA",
+    "core_looped_x4": "4x Mamba-2 + 3x GQA + 1x CausalMonoid + AssociativeMemory + NEoTConveyor",
+    "coda": "1x Mamba-2 + 1x GQA",
+    "relit_iters": 2,
+    "mem_slots": 32,
+    "rlm_axioms": 32,
+    "rlm_paths": 4,
+    "rms_eps": 1e-05
+  },
+  "files": {
+    "weights/diskette-v1-fp16.gguf": {
+      "bytes": 3743200,
+      "sha256": "7f5407e57edf8a743c876919a89f3b362f3e23c79474c3b2a2d7ffbd18ef8da4"
+    },
+    "weights/diskette-v1-fp16.npz": {
+      "bytes": 1477196,
+      "sha256": "a740e2666746618f04c1086cf6127d5e5eda7a548ad8e24837f6a181282449b4"
+    },
+    "weights/diskette-v1.onnx": {
+      "bytes": 3716536,
+      "sha256": "4e4233d9ca89b39fdab521a10f7f5182ea22fe88b2c747d3abf96adae3c6d42d"
+    },
+    "weights/diskette-v1.pt": {
+      "bytes": 1482299,
+      "sha256": "c168dd59cb7c3265d40136aada2d8980d3c20ee0d7732cc8a10a71c602343cd3"
+    },
+    "weights/diskette-v1.safetensors": {
+      "bytes": 1452864,
+      "sha256": "f0339749ddfa30b47be5931d67900c3e91571e2dfc6d26af87310b8e63b01d87"
+    }
+  }
+}

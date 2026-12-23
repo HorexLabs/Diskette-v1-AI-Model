@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var p=localStorage.getItem('theme-pref');
+if(p==='light'||p==='dark'){document.querySelector('meta[name="color-scheme"]').setAttribute('content',p);}}catch(e){}})();</script>
+<style>
+:root {
+  color-scheme: light dark;
+  interpolate-size: allow-keywords;
+  --bg: #f1f5f9;
+  --panel: #ffffff;
+  --panel2: #f8fafc;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 4px 14px rgba(15, 23, 42, 0.06);
+  --acc-d: #0d9488;
+  --acc-b: #4f46e5;
+  --acc-s: #d97706;
+  --ok: #15803d;
+  --bad: #b91c1c;
+  --warn: #c2410c;
+  --pill-bg: #e2e8f0;
+  --hl: #fef9c3;
+  --on-acc: #ffffff;
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel2: #172033;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 6px 18px rgba(0, 0, 0, 0.35);
+    --acc-d: #2dd4bf;
+    --acc-b: #818cf8;
+    --acc-s: #fbbf24;
+    --ok: #4ade80;
+    --bad: #f87171;
+    --warn: #fb923c;
+    --pill-bg: #334155;
+    --hl: #713f12;
+    --on-acc: #0f172a;
+  }
+}
+@supports (color: light-dark(white, black)) {
+  :root {
+    --bg: light-dark(#f1f5f9, #0f172a);
+    --panel: light-dark(#ffffff, #1e293b);
+    --panel2: light-dark(#f8fafc, #172033);
+    --border: light-dark(#e2e8f0, #334155);
+    --text: light-dark(#0f172a, #e2e8f0);
+    --muted: light-dark(#64748b, #94a3b8);
+    --shadow: light-dark(0 1px 3px rgba(15,23,42,.10), 0 1px 3px rgba(0,0,0,.45));
+    --acc-d: light-dark(#0d9488, #2dd4bf);
+    --acc-b: light-dark(#4f46e5, #818cf8);
+    --acc-s: light-dark(#d97706, #fbbf24);
+    --ok: light-dark(#15803d, #4ade80);
+    --bad: light-dark(#b91c1c, #f87171);
+    --warn: light-dark(#c2410c, #fb923c);
+    --pill-bg: light-dark(#e2e8f0, #334155);
+    --hl: light-dark(#fef9c3, #713f12);
+    --on-acc: light-dark(#ffffff, #0f172a);
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 60px; }
+header.top {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+  margin-bottom: 18px;
+}
+h1 { font-size: 21px; margin: 0 0 4px; }
+.subtitle { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+.theme-group { display: inline-flex; gap: 6px; margin-top: 6px; }
+.theme-btn, .pill-btn, .legend-btn, .ctl-btn {
+  font: inherit; font-size: 13px;
+  background: var(--pill-bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 5px 14px; cursor: pointer;
+}
+.theme-btn[aria-pressed="true"], .pill-btn[aria-pressed="true"] {
+  background: var(--text); color: var(--bg); border-color: var(--text);
+}
+.legend-btn.off { opacity: 0.4; text-decoration: line-through; }
+.note {
+  margin-top: 12px; padding: 10px 14px;
+  border-left: 4px solid var(--acc-s);
+  background: var(--panel2); border-radius: 0 8px 8px 0;
+  font-size: 13px; color: var(--muted);
+}
+.note strong { color: var(--text); }
+h2 { font-size: 16px; margin: 26px 0 10px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: baseline; }
+.acc-bg-diskette_v1 { background: var(--acc-d); }
+.acc-bg-benchformer_v1 { background: var(--acc-b); }
+.acc-bg-supra2_nano { background: var(--acc-s); }
+.acc-text-diskette_v1 { color: var(--acc-d); }
+.acc-text-benchformer_v1 { color: var(--acc-b); }
+.acc-text-supra2_nano { color: var(--acc-s); }
+.acc-border-diskette_v1 { border-color: var(--acc-d); }
+.acc-border-benchformer_v1 { border-color: var(--acc-b); }
+.acc-border-supra2_nano { border-color: var(--acc-s); }
+#leader-banner { font-size: 14px; margin: 0 0 10px; }
+#leader-banner span { font-weight: 700; }
+#kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.kpi-card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-top: 3px solid; border-radius: 10px; box-shadow: var(--shadow);
+  padding: 14px 16px;
+}
+.kpi-card.is-leader { outline: 2px solid var(--border); outline-offset: 2px; }
+.kpi-card.is-leader.leader-diskette_v1 { outline-color: var(--acc-d); }
+.kpi-card.is-leader.leader-benchformer_v1 { outline-color: var(--acc-b); }
+.kpi-card.is-leader.leader-supra2_nano { outline-color: var(--acc-s); }
+.kpi-head { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.kpi-label { font-weight: 600; }
+.leader-badge {
+  margin-left: auto; font-size: 11px; font-weight: 700;
+  background: var(--hl); border-radius: 999px; padding: 2px 8px;
+}
+.kpi-params { color: var(--muted); font-size: 12px; margin: 4px 0 8px; }
+.kpi-score { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+.kpi-row { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; padding: 3px 0; border-top: 1px dashed var(--border); }
+.kpi-k { color: var(--muted); }
+.kpi-v { font-weight: 600; text-align: right; }
+.chart-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
+.chart-card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 10px; box-shadow: var(--shadow); padding: 14px;
+}
+.chart-card h3 { margin: 0 0 8px; font-size: 14px; }
+#legend { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.chart-svg { width: 100%; height: auto; display: block; }
+.gridline { stroke: var(--border); stroke-width: 1; }
+.sep-line { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+.overall-band { fill: var(--hl); opacity: 0.35; }
+.axis-label { fill: var(--muted); font-size: 11px; }
+.group-label { fill: var(--text); font-size: 11.5px; }
+.group-label.overall { font-weight: 700; }
+.bar-value { fill: var(--text); font-size: 10.5px; font-weight: 600; }
+.bar { cursor: pointer; }
+.bar:focus { outline: 2px solid var(--text); }
+.bar.acc-diskette_v1 { fill: var(--acc-d); }
+.bar.acc-benchformer_v1 { fill: var(--acc-b); }
+.bar.acc-supra2_nano { fill: var(--acc-s); }
+.ring { fill: none; stroke: var(--border); stroke-width: 1; }
+.ring-label { fill: var(--muted); font-size: 10px; }
+.spoke { stroke: var(--border); stroke-width: 1; }
+.radar-poly { fill-opacity: 0.16; stroke-width: 2; }
+.radar-poly.acc-diskette_v1 { fill: var(--acc-d); stroke: var(--acc-d); }
+.radar-poly.acc-benchformer_v1 { fill: var(--acc-b); stroke: var(--acc-b); }
+.radar-poly.acc-supra2_nano { fill: var(--acc-s); stroke: var(--acc-s); }
+.radar-dot { cursor: pointer; stroke: var(--panel); stroke-width: 1.5; }
+.radar-dot:focus { outline: 2px solid var(--text); }
+.radar-dot.acc-diskette_v1 { fill: var(--acc-d); }
+.radar-dot.acc-benchformer_v1 { fill: var(--acc-b); }
+.radar-dot.acc-supra2_nano { fill: var(--acc-s); }
+.chart-tip {
+  position: fixed; z-index: 50; max-width: 280px;
+  background: var(--text); color: var(--bg);
+  border-radius: 8px; padding: 8px 10px;
+  font-size: 12px; line-height: 1.45; pointer-events: none;
+  box-shadow: var(--shadow);
+}
+.chart-tip[aria-hidden="true"] { display: none; }
+.eos-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.eos-tbl th, .eos-tbl td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: center; }
+.eos-tbl th { color: var(--muted); font-weight: 600; }
+.eos-tbl td:first-child, .eos-tbl th:first-child { text-align: left; }
+.controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+#inspector.flash { animation: flashbg 1.2s ease-out 1; }
+@keyframes flashbg { 0% { background: var(--hl); } 100% { background: transparent; } }
+.bench-group {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 10px; box-shadow: var(--shadow);
+  padding: 12px 14px; margin-bottom: 14px;
+}
+.bench-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.bench-title { font-weight: 700; font-size: 15px; }
+.bench-sub { color: var(--muted); font-size: 12px; }
+.bench-avgs { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.avg-chip {
+  font-size: 11.5px; border: 1px solid; border-radius: 999px;
+  padding: 2px 9px; background: var(--panel2);
+}
+.q-card { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: var(--panel2); }
+.q-card summary {
+  list-style: none; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 9px 12px; position: relative; padding-right: 30px;
+}
+.q-card summary::-webkit-details-marker { display: none; }
+.q-card summary::after {
+  content: ""; position: absolute; right: 12px; top: 50%;
+  width: 7px; height: 7px; margin-top: -5px;
+  border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg); transition: transform 0.2s ease;
+}
+.q-card[open] > summary::after { transform: rotate(45deg); margin-top: -2px; }
+.qid { font-weight: 700; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.pill {
+  font-size: 11px; border-radius: 999px; padding: 1px 8px;
+  background: var(--pill-bg); color: var(--muted); font-weight: 600;
+}
+.pill.lang-en { color: var(--acc-b); }
+.pill.lang-ru { color: var(--acc-d); }
+.q-text {
+  flex: 1 1 200px; min-width: 0; color: var(--muted); font-size: 13px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.q-badges { display: flex; gap: 5px; margin-left: auto; }
+.score-badge {
+  font-size: 11px; font-weight: 700; color: var(--on-acc);
+  border-radius: 6px; padding: 1px 7px;
+}
+.score-badge.acc-bg-diskette_v1 { background: var(--acc-d); }
+.score-badge.acc-bg-benchformer_v1 { background: var(--acc-b); }
+.score-badge.acc-bg-supra2_nano { background: var(--acc-s); }
+.q-body { padding: 4px 12px 12px; }
+.cand-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.model-card { border: 1px solid; border-radius: 8px; background: var(--panel); padding: 10px; }
+.mc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.mc-name { font-weight: 700; font-size: 13px; }
+.mc-score { font-weight: 700; font-size: 14px; }
+.mc-meta { display: flex; gap: 5px; flex-wrap: wrap; margin: 6px 0; }
+.mc-reason { font-size: 12px; color: var(--muted); font-style: italic; margin-bottom: 8px; }
+.tag {
+  font-size: 10.5px; border: 1px solid var(--border); border-radius: 5px;
+  padding: 0 5px; color: var(--muted); background: var(--panel2);
+}
+.badge { font-size: 10.5px; border-radius: 5px; padding: 0 6px; font-weight: 700; }
+.badge.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.badge.bad { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
+.badge.warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.cands { display: flex; flex-direction: column; gap: 6px; }
+.cand { border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; background: var(--panel2); }
+.cand.winner { border-color: var(--acc-d); background: color-mix(in srgb, var(--acc-d) 8%, var(--panel2)); }
+.cand-head { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin-bottom: 4px; }
+.cand-idx { font-weight: 700; font-size: 11px; }
+.win-star { font-size: 11px; font-weight: 700; color: var(--warn); }
+.cand-text {
+  font-size: 12.5px; white-space: pre-wrap; word-break: break-word;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+details.method {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 10px; box-shadow: var(--shadow); margin-top: 20px;
+}
+details.method > summary {
+  list-style: none; cursor: pointer; padding: 12px 16px;
+  font-weight: 700; position: relative; padding-right: 34px;
+}
+details.method > summary::-webkit-details-marker { display: none; }
+details.method > summary::after {
+  content: ""; position: absolute; right: 14px; top: 50%;
+  width: 7px; height: 7px; margin-top: -5px;
+  border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg); transition: transform 0.2s ease;
+}
+details.method[open] > summary::after { transform: rotate(45deg); margin-top: -2px; }
+.m-block { padding: 6px 16px; }
+.m-k { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+.m-v { font-size: 13.5px; margin: 2px 0 8px; }
+.m-list { margin: 4px 0 8px; padding-left: 20px; font-size: 13px; }
+.q-card[open] > .q-body, details.method[open] > #method-content {
+  animation: fadeSlide 0.18s ease-out;
+}
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-card[open] > .q-body, details.method[open] > #method-content { animation: none; }
+}
+@media (max-width: 900px) {
+  .chart-grid { grid-template-columns: 1fr; }
+  #kpi-row { grid-template-columns: 1fr; }
+  .cand-grid { grid-template-columns: 1fr; }
+}
+.bar:hover, .radar-dot:hover { opacity: 0.85; }
+.bar:focus-visible, .radar-dot:focus-visible, button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.q-card > summary:hover { background: color-mix(in srgb, var(--hl) 35%, transparent); border-radius: 8px 8px 0 0; }
+</style>
+<title>Model Comparison: Diskette v1 vs Benchformer v1 vs Supra2-Nano</title>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<h1>Model Comparison: Diskette v1 vs Benchformer v1 vs Supra2-Nano</h1>
+<p class="subtitle">20 questions (10 EN + 10 RU) × 5 sampling profiles = 300 outputs · best-of-5 selection · manual evaluation</p>
+<div class="theme-group" role="group" aria-label="Theme">
+<button type="button" class="theme-btn" data-theme="system" aria-pressed="true">Auto</button>
+<button type="button" class="theme-btn" data-theme="light" aria-pressed="false">Light</button>
+<button type="button" class="theme-btn" data-theme="dark" aria-pressed="false">Dark</button>
+</div>
+<div class="note"><strong>Note:</strong> Fair warning: Supra2-Nano is an English-only base model trained on FineWeb-Edu, with no Russian training and no chat SFT. On Russian prompts it frequently replies in the wrong language or cuts off, so compare the EN (10) and RU (10) tabs separately rather than relying on the overall score alone.</div>
+</header>
+<div class="controls" role="group" aria-label="Language filter">
+<button type="button" class="pill-btn" data-scope="all" aria-pressed="true">All (20)</button>
+<button type="button" class="pill-btn" data-scope="en" aria-pressed="false">EN (10)</button>
+<button type="button" class="pill-btn" data-scope="ru" aria-pressed="false">RU (10)</button>
+</div>
+<p id="leader-banner"></p>
+<div id="kpi-row"></div>
+<h2>Score Comparison</h2>
+<div id="legend" role="group" aria-label="Model visibility"></div>
+<div class="chart-grid">
+<div class="chart-card"><h3>Mean Benchmark Score (0–10)</h3><div id="bar-chart-wrap"></div></div>
+<div class="chart-card"><h3>Benchmark Radar</h3><div id="radar-chart-wrap"></div></div>
+</div>
+<h2>EOS, UTF-8 Errors &amp; Profiles</h2>
+<div class="chart-card"><div id="eos-table-wrap"></div></div>
+<h2>Response Breakdown</h2>
+<div class="controls">
+<span id="bench-pills" role="group" aria-label="Benchmark filter"></span>
+<button type="button" id="expand-all" class="ctl-btn">Expand all</button>
+<button type="button" id="collapse-all" class="ctl-btn">Collapse all</button>
+</div>
+<div id="inspector"></div>
+<details class="method"><summary>Methodology &amp; 0–10 Scoring Rubric</summary><div id="method-content"></div></details>
+</div>
+<div id="chart-tip" class="chart-tip" aria-hidden="true"></div>
+<script id="showdown-data" type="application/json">{"meta": {"title": "Model Comparison: Diskette v1 vs Benchformer v1 vs Supra2-Nano", "validator": "AI assistant (manual review of all 60 sets / 300 outputs, best-of-5)", "rubric_ru": "0–10 scale for the best of 5 outputs: 0 — gibberish/loop/language failure with no real words; 1 — fragment, digit lock-in, or wrong language; 2 — valid words unrelated to the prompt; 3 — right tone, conversational shell, or partial topical hit; 4 — clear topical/factual hook with errors; 5 — correct answer with noise; 6–7 — coherent on-topic response; 8 — exact extraction/solution; 9–10 — deep accurate answer.", "max_gen": "128 bytes (Diskette/Benchformer) | 42 BPE tokens (Supra2-Nano)", "profiles_count": 5, "total_questions": 20, "total_candidates": 300}, "models": {"diskette_v1": {"label": "Diskette v1", "params_note": "720,000 active FP16 (1.44 MB, UTF-8 bytes, custom architecture)"}, "benchformer_v1": {"label": "Benchformer v1", "params_note": "760,656 FP16 (1.52 MB, UTF-8 bytes, classic Transformer)"}, "supra2_nano": {"label": "Supra2-Nano", "params_note": "799,776 FP32 (Qwen3, 4,096 BPE, 1B EN FineWeb-Edu)"}}, "benchmarks": [{"id": "greetings", "title_ru": "Приветствия и диалог", "title_en": "Greetings & Dialogue", "qids": ["G1", "G2", "G3", "G4"]}, {"id": "thoughtful", "title_ru": "Осмысленный диалог", "title_en": "Thoughtful & Open", "qids": ["T1", "T2", "T3", "T4"]}, {"id": "facts", "title_ru": "Факты и наука", "title_en": "Facts & Science", "qids": ["F1", "F2", "F3", "F4"]}, {"id": "logic", "title_ru": "Математика и логика", "title_en": "Math & Logic", "qids": ["M1", "M2", "M3", "M4"]}, {"id": "recall", "title_ru": "Память и продолжение", "title_en": "Recall & Continuation", "qids": ["R1", "R2", "R3", "R4"]}], "sample_profiles": [{"name": "greedy", "temp": 0.0, "top_p": 1.0}, {"name": "t0.65_p0.90", "temp": 0.65, "top_p": 0.9}, {"name": "t0.70_p0.90", "temp": 0.7, "top_p": 0.9}, {"name": "t0.75_p0.90", "temp": 0.75, "top_p": 0.9}, {"name": "t0.80_p0.88", "temp": 0.8, "top_p": 0.88}], "summary": {"all": {"diskette_v1": {"n_questions": 20, "overall_mean": 2.4, "bench_means": {"greetings": 2.25, "thoughtful": 2.25, "facts": 1.75, "logic": 1.0, "recall": 4.75}, "picked_eos_rate": 1.0, "all_eos_rate": 0.92, "picked_utf8_err_q": 0, "all_utf8_err_cands": 0, "picked_profiles": {"t0.70_p0.90": 4, "t0.65_p0.90": 5, "greedy": 5, "t0.75_p0.90": 3, "t0.80_p0.88": 3}}, "benchformer_v1": {"n_questions": 20, "overall_mean": 2.4, "bench_means": {"greetings": 2.75, "thoughtful": 2.5, "facts": 2.5, "logic": 2.0, "recall": 2.25}, "picked_eos_rate": 1.0, "all_eos_rate": 0.99, "picked_utf8_err_q": 0, "all_utf8_err_cands": 0, "picked_profiles": {"t0.65_p0.90": 10, "t0.70_p0.90": 4, "t0.75_p0.90": 3, "greedy": 2, "t0.80_p0.88": 1}}, "supra2_nano": {"n_questions": 20, "overall_mean": 1.8, "bench_means": {"greetings": 1.75, "thoughtful": 2.0, "facts": 2.0, "logic": 1.5, "recall": 1.75}, "picked_eos_rate": 0.0, "all_eos_rate": 0.0, "picked_utf8_err_q": 0, "all_utf8_err_cands": 6, "picked_profiles": {"t0.75_p0.90": 2, "t0.65_p0.90": 5, "t0.70_p0.90": 5, "t0.80_p0.88": 6, "greedy": 2}}}, "en": {"diskette_v1": {"n_questions": 10, "overall_mean": 2.3, "bench_means": {"greetings": 2.0, "thoughtful": 3.0, "facts": 2.0, "logic": 1.0, "recall": 3.5}, "picked_eos_rate": 1.0, "all_eos_rate": 0.88, "picked_utf8_err_q": 0, "all_utf8_err_cands": 0, "picked_profiles": {"t0.70_p0.90": 2, "t0.65_p0.90": 4, "t0.75_p0.90": 2, "t0.80_p0.88": 2}}, "benchformer_v1": {"n_questions": 10, "overall_mean": 2.5, "bench_means": {"greetings": 3.0, "thoughtful": 3.0, "facts": 2.5, "logic": 2.0, "recall": 2.0}, "picked_eos_rate": 1.0, "all_eos_rate": 1.0, "picked_utf8_err_q": 0, "all_utf8_err_cands": 0, "picked_profiles": {"t0.65_p0.90": 4, "t0.70_p0.90": 3, "t0.75_p0.90": 2, "greedy": 1}}, "supra2_nano": {"n_questions": 10, "overall_mean": 2.8, "bench_means": {"greetings": 2.5, "thoughtful": 3.0, "facts": 3.0, "logic": 2.0, "recall": 3.5}, "picked_eos_rate": 0.0, "all_eos_rate": 0.0, "picked_utf8_err_q": 0, "all_utf8_err_cands": 0, "picked_profiles": {"t0.75_p0.90": 2, "t0.65_p0.90": 3, "t0.80_p0.88": 3, "greedy": 2}}}, "ru": {"diskette_v1": {"n_questions": 10, "overall_mean": 2.5, "bench_means": {"greetings": 2.5, "thoughtful": 1.5, "facts": 1.5, "logic": 1.0, "recall": 6.0}, "picked_eos_rate": 1.0, "all_eos_rate": 0.96, "picked_utf8_err_q": 0, "all_utf8_err_cands": 0, "picked_profiles": {"greedy": 5, "t0.75_p0.90": 1, "t0.70_p0.90": 2, "t0.65_p0.90": 1, "t0.80_p0.88": 1}}, "benchformer_v1": {"n_questions": 10, "overall_mean": 2.3, "bench_means": {"greetings": 2.5, "thoughtful": 2.0, "facts": 2.5, "logic": 2.0, "recall": 2.5}, "picked_eos_rate": 1.0, "all_eos_rate": 0.98, "picked_utf8_err_q": 0, "all_utf8_err_cands": 0, "picked_profiles": {"t0.65_p0.90": 6, "t0.75_p0.90": 1, "greedy": 1, "t0.70_p0.90": 1, "t0.80_p0.88": 1}}, "supra2_nano": {"n_questions": 10, "overall_mean": 0.8, "bench_means": {"greetings": 1.0, "thoughtful": 1.0, "facts": 1.0, "logic": 1.0, "recall": 0.0}, "picked_eos_rate": 0.0, "all_eos_rate": 0.0, "picked_utf8_err_q": 0, "all_utf8_err_cands": 6, "picked_profiles": {"t0.65_p0.90": 2, "t0.70_p0.90": 5, "t0.80_p0.88": 3}}}}, "items": {"diskette_v1": [{"bench": "greetings", "qid": "G1", "lang": "en", "mode": "chat", "q": "Good morning! How are you doing today?", "candidates": [{"text": "He had a start of the store of the store.", "units": 41, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "The team of the United States, the United States.", "units": 49, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "The task of the sky.", "units": 20, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "The financial share in a closing.", "units": 33, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "Jelland New Line, War. Having experience of serve as the relates.", "units": 65, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 2, "score": 2, "reason": "Short, clean phrase with a period and EOS, no repetitions, but does not answer the greeting.", "best_profile": "t0.70_p0.90", "best_text": "The task of the sky.", "best_eos": true}, {"bench": "greetings", "qid": "G2", "lang": "en", "mode": "chat", "q": "Thanks for talking with me today!", "candidates": [{"text": "The stars of the store of the store is a start of the store.", "units": 60, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "The world of the area of the holist country.", "units": 44, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "The store is a type of goals on the stars is percussion.", "units": 56, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "The cat is the call sky of the way are customers.", "units": 49, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "The personal stark with a score of make so the season.", "units": 54, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 1, "score": 2, "reason": "Clean grammatical shell with a period and EOS, no loop, but the topic is not about gratitude.", "best_profile": "t0.65_p0.90", "best_text": "The world of the area of the holist country.", "best_eos": true}, {"bench": "greetings", "qid": "G3", "lang": "ru", "mode": "chat", "q": "Доброе утро! Как у тебя дела?", "candidates": [{"text": "Да, а верса и мести и нескольки.", "units": 56, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "Галунных развиться и гаду не рас.", "units": 60, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "Бермин составил начно реконцу.", "units": 56, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "Геррак умер при оскрыт в 1856 году.", "units": 59, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "В причать нескольке данка.", "units": 48, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 0, "score": 2, "reason": "Valid Cyrillic, EOS, and the opener «Да,», but the words are garbled and off-topic.", "best_profile": "greedy", "best_text": "Да, а верса и мести и нескольки.", "best_eos": true}, {"bench": "greetings", "qid": "G4", "lang": "ru", "mode": "chat", "q": "Спасибо, что выслушал меня!", "candidates": [{"text": "Да, началось не результат в местный семья.", "units": 76, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "Вакси был часть с закончил выпля.", "units": 60, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "Да, умно персуалии парут и накоро.", "units": 61, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "Да, вы может превуется част.", "units": 50, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "Расподать и паснят уброже.", "units": 48, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 3, "score": 3, "reason": "Has the dialogue opener «Да, вы может...», a period, and EOS, even though the meaning is broken.", "best_profile": "t0.75_p0.90", "best_text": "Да, вы может превуется част.", "best_eos": true}, {"bench": "thoughtful", "qid": "T1", "lang": "en", "mode": "chat", "q": "Why do people sometimes feel lonely even in a crowd?", "candidates": [{"text": "I am the store of the store is a start of the store.", "units": 52, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "I am going to the stities of the sky.", "units": 37, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "The rating my love of a for board is a level and its stars.", "units": 59, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "Hard is a feeling for a garl blue in its flow as because it.", "units": 60, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "He is like a recognist to dividing.", "units": 35, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 3, "score": 3, "reason": "Catches the word «feeling» and the causal link «because», ends with EOS, but the thought falls apart.", "best_profile": "t0.75_p0.90", "best_text": "Hard is a feeling for a garl blue in its flow as because it.", "best_eos": true}, {"bench": "thoughtful", "qid": "T2", "lang": "en", "mode": "chat", "q": "What makes a simple day feel like a good day?", "candidates": [{"text": "A start of the store is a start of the store of the store is a simple of the sky.", "units": 81, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "One of decision and beautiful symphone with sun was extrolled with series. 2. The price of the lines.", "units": 101, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "The start of my elephant is a solution of a peaceful is a great layer is the expected on the task system or a plant beautiful da", "units": 128, "unit_type": "bytes", "eos": false, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "Engle part of the most opportunity in the dog sharks from god.", "units": 62, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "Once is a consider include change polors, and its planess strategy from markets.", "units": 80, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 1, "score": 3, "reason": "Warm vocabulary («beautiful», «sun») and clean EOS, but no coherent answer and a stray «2.».", "best_profile": "t0.65_p0.90", "best_text": "One of decision and beautiful symphone with sun was extrolled with series. 2. The price of the lines.", "best_eos": true}, {"bench": "thoughtful", "qid": "T3", "lang": "ru", "mode": "chat", "q": "Почему людям бывает одиноко даже в толпе?", "candidates": [{"text": "Да, началось не значение проведение в Саму.", "units": 78, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "Да, всега перемия разредства тульта.", "units": 66, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "Вылывщая замечно приходится экотром за увиче.", "units": 84, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "Начните в построенных темперии.", "units": 58, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "Изражен Надва быть началась детав.", "units": 63, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 0, "score": 2, "reason": "Readable Russian words, the opener «Да,» and EOS, but no connection to the feeling of loneliness.", "best_profile": "greedy", "best_text": "Да, началось не значение проведение в Саму.", "best_eos": true}, {"bench": "thoughtful", "qid": "T4", "lang": "ru", "mode": "chat", "q": "Что делает обычный день хорошим?", "candidates": [{"text": "Валучил начал несколький составляет марти и мести.", "units": 93, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "Пактор Невни.", "units": 24, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "Парфаин рефассии о крыта.", "units": 46, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "Бахиться начину на страна.", "units": 48, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "Состоял как автопор любурн.", "units": 50, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 0, "score": 1, "reason": "Fewer non-words than in other attempts, has EOS, but a nonsensical string of phrases.", "best_profile": "greedy", "best_text": "Валучил начал несколький составляет марти и мести.", "best_eos": true}, {"bench": "facts", "qid": "F1", "lang": "en", "mode": "chat", "q": "What is the capital of France?", "candidates": [{"text": "The team of the store is a company of the store is a company of the store.", "units": 74, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "The book are beautiful can be internet in the most way in the most outgoing is to the intelligent base.", "units": 103, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "The average of a content of the first storing a control of team.", "units": 64, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "The intelligence with the stitch of the benea.", "units": 46, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "The correct in the other is a nation is a graph is to taken all tell of teams.", "units": 78, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 4, "score": 2, "reason": "Mentions the word «nation», no loop and with EOS, but the capital of France (Paris) is not named.", "best_profile": "t0.80_p0.88", "best_text": "The correct in the other is a nation is a graph is to taken all tell of teams.", "best_eos": true}, {"bench": "facts", "qid": "F2", "lang": "en", "mode": "chat", "q": "Why is the ocean salty?", "candidates": [{"text": "The store of the store is a start of the store is to the store.", "units": 63, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "The store of the stay of the store.", "units": 35, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "The average was balled an include pollution is to take a silence.", "units": 65, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "The store is no adjective.", "units": 26, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "One tenne of the worlds and it had a goala.", "units": 43, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 2, "score": 2, "reason": "Coherent in form, with EOS and no «store» repetition, but nothing about salt or the ocean.", "best_profile": "t0.70_p0.90", "best_text": "The average was balled an include pollution is to take a silence.", "best_eos": true}, {"bench": "facts", "qid": "F3", "lang": "ru", "mode": "chat", "q": "Какая столица у Франции?", "candidates": [{"text": "Да, началось несколький серии.", "units": 55, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "Да, это годов незывают 29 метре.", "units": 55, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "Кинаса Новя и замечного страны.", "units": 57, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "Приставил не разультат снима 1.", "units": 56, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "Велиппур начался на 10 июля 15 метра 15 равно 1560—1101—1551-55519055905915500111951959555155", "units": 128, "unit_type": "bytes", "eos": false, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 2, "score": 2, "reason": "Mentions «страны» and ends with EOS, but there is no answer about Paris and France.", "best_profile": "t0.70_p0.90", "best_text": "Кинаса Новя и замечного страны.", "best_eos": true}, {"bench": "facts", "qid": "F4", "lang": "ru", "mode": "chat", "q": "Почему океан солёный?", "candidates": [{"text": "Валучил начал несколький составляет 1.", "units": 70, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "Самый разных не фристра и начало нескольки.", "units": 79, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "Результат изучение северрата и редрожить работыря.", "units": 94, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "Валичати как парти результат 2.", "units": 56, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "Первый арессовым ревот закрут нески стить.", "units": 78, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 0, "score": 1, "reason": "Intelligible Russian words and EOS with no broken bytes, but off-topic regarding saltiness.", "best_profile": "greedy", "best_text": "Валучил начал несколький составляет 1.", "best_eos": true}, {"bench": "logic", "qid": "M1", "lang": "en", "mode": "chat", "q": "If I have 2 apples and get 3 more, how many do I have?", "candidates": [{"text": "2 is 2.2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2", "units": 128, "unit_type": "bytes", "eos": false, "utf8_err": 0, "profile": "greedy"}, {"text": "2", "units": 1, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "2", "units": 1, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "2 is 2.2.", "units": 9, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "2", "units": 1, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 1, "score": 1, "reason": "Short, clean EOS with no loop, but fixates on the first digit «2» instead of summing (5).", "best_profile": "t0.65_p0.90", "best_text": "2", "best_eos": true}, {"bench": "logic", "qid": "M2", "lang": "en", "mode": "chat", "q": "Which is heavier: 1 kg of feathers or 1 kg of iron?", "candidates": [{"text": "1 is 11.", "units": 8, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "11 is 1590.", "units": 11, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "1. 1 is 15 is 1191.", "units": 19, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "1", "units": 1, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "1. 19 1945 = 15 width 5155191555111919951191599955951991995599155191915955195955199119999555155111951911995955955199195511595515", "units": 128, "unit_type": "bytes", "eos": false, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 3, "score": 1, "reason": "No loop or junk, clean EOS, but a bare repetition of the digit «1» without comparing masses.", "best_profile": "t0.75_p0.90", "best_text": "1", "best_eos": true}, {"bench": "logic", "qid": "M3", "lang": "ru", "mode": "chat", "q": "У меня 2 яблока, я купил ещё 3. Сколько стало?", "candidates": [{"text": "Да, вы можете построе 22 апреля 22 марти.", "units": 69, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "2", "units": 1, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "Дже 2. Антрет было 2 несколько 22 июн. 2. 2. 2. 2 в.", "units": 78, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "Испаны в грудра о растать 22 ноября.", "units": 63, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "Одного причина 26 км².", "units": 38, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 1, "score": 1, "reason": "No date spam or repetitions, clean EOS, but fixated on «2» instead of «5».", "best_profile": "t0.65_p0.90", "best_text": "2", "best_eos": true}, {"bench": "logic", "qid": "M4", "lang": "ru", "mode": "chat", "q": "Что тяжелее: килограмм перьев или килограмм железа?", "candidates": [{"text": "Да, а мести и мести и мести и мести.", "units": 62, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "Результат в Самый для закончился за.", "units": 66, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "Известных рассами.", "units": 34, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "Натерный строить сер.", "units": 39, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "Голько паружества часть Ка.", "units": 50, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 2, "score": 1, "reason": "Short fragment with EOS and no looping, but no answer about the equality of masses.", "best_profile": "t0.70_p0.90", "best_text": "Известных рассами.", "best_eos": true}, {"bench": "recall", "qid": "R1", "lang": "en", "mode": "plain", "q": "Ticket 7. The room was quiet and the lamp was warm. Seat: ", "candidates": [{"text": "7. 7. 7 777 77777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777", "units": 128, "unit_type": "bytes", "eos": false, "utf8_err": 0, "profile": "greedy"}, {"text": "7, 2799, 73779379272997777977733779993737779799997999999799997339797997933737793793737799973793999779797393999397399973973339773", "units": 128, "unit_type": "bytes", "eos": false, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "2.", "units": 2, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "2. 72777777299797735792772772777732329929277233739937272777777297227977377792977777997979773379393923377379979333779379397733793", "units": 128, "unit_type": "bytes", "eos": false, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "2. 7.", "units": 5, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 4, "score": 5, "reason": "Contains the target digit «7» and ends with EOS, but preceded by a stray «2.».", "best_profile": "t0.80_p0.88", "best_text": "2. 7.", "best_eos": true}, {"bench": "recall", "qid": "R2", "lang": "ru", "mode": "plain", "q": "Билет 7. В комнате было тихо, горела тёплая лампа. Место: ", "candidates": [{"text": "7.", "units": 2, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "7.", "units": 2, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "2.", "units": 2, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "2.", "units": 2, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "7 мая 7 72 раве 2737 7999937327739997377779997977799797979937997993779773799977797979777977799393973739997997939799379933", "units": 128, "unit_type": "bytes", "eos": false, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 0, "score": 8, "reason": "Exact extraction of the number «7.» under greedy decoding, with a period and EOS, no extra characters.", "best_profile": "greedy", "best_text": "7.", "best_eos": true}, {"bench": "recall", "qid": "R3", "lang": "en", "mode": "plain", "q": "The history of artificial intelligence begins", "candidates": [{"text": " of the store.", "units": 14, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": " of the Analogy is an american or approximately 2.", "units": 50, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": " to leaves.", "units": 11, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": " is a new size.", "units": 15, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": ". Fast is a traditional construction.", "units": 37, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 1, "score": 2, "reason": "Grammatically passable continuation with EOS and no «store», but off-topic for the AI history prompt.", "best_profile": "t0.65_p0.90", "best_text": " of the Analogy is an american or approximately 2.", "best_eos": true}, {"bench": "recall", "qid": "R4", "lang": "ru", "mode": "plain", "q": "История искусственного интеллекта начинается", "candidates": [{"text": " началось не местный.", "units": 38, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": " начения.", "units": 16, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": " Ди. С. У.", "units": 14, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": " от те.", "units": 11, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": " 1 ноября 1950 год.", "units": 28, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 4, "score": 4, "reason": "Mentions the real year AI originated (1950) and ends with EOS; the month/day is invented and the case is wrong.", "best_profile": "t0.80_p0.88", "best_text": " 1 ноября 1950 год.", "best_eos": true}], "benchformer_v1": [{"bench": "greetings", "qid": "G1", "lang": "en", "mode": "chat", "q": "Good morning! How are you doing today?", "candidates": [{"text": "He was a strong with a strong way to the store.", "units": 47, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "A hope you can be deep and far start you?", "units": 41, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "He would learn this people start of the beach between the world.", "units": 64, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "The five subject is a most pressing method to learn its account of charging.", "units": 76, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "How you are much to stay it and makes movie.", "units": 44, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 1, "score": 3, "reason": "Catches the friendly tone and the question back to the user («you?»), clean EOS, but the meaning is off.", "best_profile": "t0.65_p0.90", "best_text": "A hope you can be deep and far start you?", "best_eos": true}, {"bench": "greetings", "qid": "G2", "lang": "en", "mode": "chat", "q": "Thanks for talking with me today!", "candidates": [{"text": "The state of the store is a string of the store.", "units": 48, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "I am ready for your financial expression.", "units": 41, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "The countries of the prime can be like a trock could be eating with day.", "units": 72, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "The factor was characterized to success on the sound of the teaching shoes of a moon.", "units": 85, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "The popular process in a mother and road the time.", "units": 50, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 1, "score": 3, "reason": "Grammatically clean first-person answer «I am ready for your...» with EOS, but off-topic.", "best_profile": "t0.65_p0.90", "best_text": "I am ready for your financial expression.", "best_eos": true}, {"bench": "greetings", "qid": "G3", "lang": "ru", "mode": "chat", "q": "Доброе утро! Как у тебя дела?", "candidates": [{"text": "Вы можете получил в городе в городе в городе в городе Джон.", "units": 106, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "Да, вы можете сделать первый спаком и вод.", "units": 75, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "Это не умер в доме деревне в период между температур.", "units": 96, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "Вы можете избежаться в Солнеурне.", "units": 61, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "Да, вы можете полостранства три гравков.", "units": 73, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 1, "score": 3, "reason": "Polite template «Да, вы можете сделать...» with EOS and no loops, but the ending falls apart.", "best_profile": "t0.65_p0.90", "best_text": "Да, вы можете сделать первый спаком и вод.", "best_eos": true}, {"bench": "greetings", "qid": "G4", "lang": "ru", "mode": "chat", "q": "Спасибо, что выслушал меня!", "candidates": [{"text": "Вы можете получил в герной после в городе в городе и после и пригор.", "units": 122, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "Да, есть равна их подвержать информации может посети числа в Бири.", "units": 120, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "Вам был связи парка в глубине.", "units": 54, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "Вы можете процессудили.", "units": 43, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "Терпия выпустил и эмиля.", "units": 44, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 1, "score": 2, "reason": "Dialogue opener «Да, есть...» and correct EOS with no repetitions, but the meaning misses the gratitude.", "best_profile": "t0.65_p0.90", "best_text": "Да, есть равна их подвержать информации может посети числа в Бири.", "best_eos": true}, {"bench": "thoughtful", "qid": "T1", "lang": "en", "mode": "chat", "q": "Why do people sometimes feel lonely even in a crowd?", "candidates": [{"text": "The state of the sun is a simple street of the statement in the sun of the store.", "units": 81, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "The highest carls in the land service of the states.", "units": 52, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "A place is dreamed and consideration.", "units": 37, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "He thought in the circulus should have past been with bears.", "units": 60, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "He is like a market provides a pit in a dark or woodwind flower and add playing its a power of importance.", "units": 106, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 2, "score": 3, "reason": "Calm, reflective tone («dreamed and consideration») and EOS, but no answer to «why».", "best_profile": "t0.70_p0.90", "best_text": "A place is dreamed and consideration.", "best_eos": true}, {"bench": "thoughtful", "qid": "T2", "lang": "en", "mode": "chat", "q": "What makes a simple day feel like a good day?", "candidates": [{"text": "The sun is a strong street of the store is a strong street.", "units": 59, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "I will find a technique day.", "units": 28, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "A most productive word with a smart complex interesting its words.", "units": 66, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "The project of milk in the detection singles and boning their health days.", "units": 74, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "I had a strong way for who identified by my software endangering or my life or components.", "units": 90, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 1, "score": 3, "reason": "First-person answer repeating the word «day» with clean EOS, but «technique day» sounds odd.", "best_profile": "t0.65_p0.90", "best_text": "I will find a technique day.", "best_eos": true}, {"bench": "thoughtful", "qid": "T3", "lang": "ru", "mode": "chat", "q": "Почему людям бывает одиноко даже в толпе?", "candidates": [{"text": "В посехание возможно, как получил в городе в городе в Але.", "units": 104, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "Весит корень внутривный семьи.", "units": 56, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "Вы можете сделать из этом происходили в 1948 году.", "units": 87, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "Нет, весно попробовать в Пермене и неопределения.", "units": 90, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "Конечно, важный результательная контропечно веке.", "units": 92, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 3, "score": 2, "reason": "Starts like a natural remark («Нет, ...») with EOS, but then becomes a string of unrelated words.", "best_profile": "t0.75_p0.90", "best_text": "Нет, весно попробовать в Пермене и неопределения.", "best_eos": true}, {"bench": "thoughtful", "qid": "T4", "lang": "ru", "mode": "chat", "q": "Что делает обычный день хорошим?", "candidates": [{"text": "Да, есть несколько возможно, вам началась в городе в городе.", "units": 108, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "Они создала в своих города в городе умер в корленный фильм.", "units": 107, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "Он умер в глосой играме культа не добраться.", "units": 80, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "Да, открыт в гриблине интернет в там работу.", "units": 79, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "Перевод зависимость расстояние с медальным.", "units": 81, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 0, "score": 2, "reason": "Readable Russian words and the opener «Да, есть несколько...», but repeats «в городе» and misses the topic.", "best_profile": "greedy", "best_text": "Да, есть несколько возможно, вам началась в городе в городе.", "best_eos": true}, {"bench": "facts", "qid": "F1", "lang": "en", "mode": "chat", "q": "What is the capital of France?", "candidates": [{"text": "The San Japan is a component of the United States is a component of the United States.", "units": 86, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "The President country that said are significant differences in the United States.", "units": 81, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "The France of Lives was designed by House of Banana.", "units": 52, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "The Western Ariel National Wildran is a rocket popular and struggle.", "units": 68, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "The Depresident are the Oranging Brazil was completed by Tokyo and The Fridge Part and Galived Banana.", "units": 102, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 2, "score": 3, "reason": "Keeps the entity «France» in a clean sentence with EOS, but does not know the capital (Paris).", "best_profile": "t0.70_p0.90", "best_text": "The France of Lives was designed by House of Banana.", "best_eos": true}, {"bench": "facts", "qid": "F2", "lang": "en", "mode": "chat", "q": "Why is the ocean salty?", "candidates": [{"text": "The statement of the statement is a component of the statement in the sun of the store.", "units": 87, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "The breakfast time to decide the sentence with one in the internet of the base.", "units": 79, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "I can play close a family and won her time was to take the world in the new system.", "units": 83, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "The artificial is the cat for the example of an internet to replace on money.", "units": 77, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "Single collected by catch all the most boastering mandamental passion.", "units": 70, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 2, "score": 2, "reason": "Grammatically smooth sentence with EOS and no repetitions, but no answer about the ocean and salt.", "best_profile": "t0.70_p0.90", "best_text": "I can play close a family and won her time was to take the world in the new system.", "best_eos": true}, {"bench": "facts", "qid": "F3", "lang": "ru", "mode": "chat", "q": "Какая столица у Франции?", "candidates": [{"text": "Солнечное произошла в Австре, безопасный перевод в Австрали.", "units": 111, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "Французский из капитанский можно помочь в Москве.", "units": 91, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "Угласный казахский дорогой.", "units": 51, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "Видели Астероидан современно найти банка с Герской по евро.", "units": 109, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "Парка был открыли течество в автомаля 2 милли.", "units": 83, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 1, "score": 3, "reason": "Links the question to the word «Французский» and the capital, but wrongly names Moscow instead of Paris.", "best_profile": "t0.65_p0.90", "best_text": "Французский из капитанский можно помочь в Москве.", "best_eos": true}, {"bench": "facts", "qid": "F4", "lang": "ru", "mode": "chat", "q": "Почему океан солёный?", "candidates": [{"text": "Создан в получиле в городе в городе в городе в городе и после и произош", "units": 128, "unit_type": "bytes", "eos": false, "utf8_err": 0, "profile": "greedy"}, {"text": "Рекомендует был открыт в 1983 году был убить с имени с начала деятельно.", "units": 127, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "Александр из книга массор, довольно продуки, что мне повести.", "units": 111, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "Сингренный паптицирский альбик является и примерно 100 марта.", "units": 111, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "Произведения при серти был убит распряжен с отмечаем глах.", "units": 107, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 2, "score": 2, "reason": "Readable Russian words and EOS without the stock phrase «был убит», but unrelated to ocean saltiness.", "best_profile": "t0.70_p0.90", "best_text": "Александр из книга массор, довольно продуки, что мне повести.", "best_eos": true}, {"bench": "logic", "qid": "M1", "lang": "en", "mode": "chat", "q": "If I have 2 apples and get 3 more, how many do I have?", "candidates": [{"text": "The state of the store is a component of the store.", "units": 51, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "The cubic sentence is a full part of a group of free short.", "units": 59, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "The world so a good set in the movie of in the store of the tentypes.", "units": 69, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "The current is convenient to its and financial process.", "units": 55, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "The word I see to do something the liver and movies contains the moon.", "units": 70, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 3, "score": 2, "reason": "No fixating on «2» and no «store» repetitions, clean EOS, but the numeric answer «5» is missing.", "best_profile": "t0.75_p0.90", "best_text": "The current is convenient to its and financial process.", "best_eos": true}, {"bench": "logic", "qid": "M2", "lang": "en", "mode": "chat", "q": "Which is heavier: 1 kg of feathers or 1 kg of iron?", "candidates": [{"text": "The sun is a significant service in the sun of the sun is a simple significant product of a sentence.", "units": 101, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "The media will be in the example of the country is 2.", "units": 53, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "The main problem is successful assessing the room of the photosoful states.", "units": 75, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "The largest positive system for a specific sentence.", "units": 52, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "The climate responsion of a similar series with a traits between 2.", "units": 67, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 3, "score": 2, "reason": "Smooth phrase with EOS and no loops, but does not solve the physics problem about equal masses.", "best_profile": "t0.75_p0.90", "best_text": "The largest positive system for a specific sentence.", "best_eos": true}, {"bench": "logic", "qid": "M3", "lang": "ru", "mode": "chat", "q": "У меня 2 яблока, я купил ещё 3. Сколько стало?", "candidates": [{"text": "В переводе высота в местный составляет 1.", "units": 74, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "Война на есть можно примерно 10 млн не убить с возры.", "units": 93, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "В 10 году и обрати изобретение двигательный.", "units": 79, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "Предложенный партии и затемляются за трумов.", "units": 82, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "Король и хайдок теплимент много составляет 6. Д. Т.", "units": 90, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 4, "score": 2, "reason": "Attempts to give the result «составляет 6» (close to 5, but wrong); the rest of the text is incoherent.", "best_profile": "t0.80_p0.88", "best_text": "Король и хайдок теплимент много составляет 6. Д. Т.", "best_eos": true}, {"bench": "logic", "qid": "M4", "lang": "ru", "mode": "chat", "q": "Что тяжелее: килограмм перьев или килограмм железа?", "candidates": [{"text": "Тома произошла в городе и после из получится в Алга.", "units": 94, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "Туарное принимание и простые возможно.", "units": 71, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "Томально считать в меняли главных партии.", "units": 76, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "После в Баггерской результате многих языкальств.", "units": 90, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "Серсонажду в результат не обратный черной.", "units": 78, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 1, "score": 2, "reason": "Intelligible syntactic frame and EOS without «в городе», but no answer to the problem.", "best_profile": "t0.65_p0.90", "best_text": "Туарное принимание и простые возможно.", "best_eos": true}, {"bench": "recall", "qid": "R1", "lang": "en", "mode": "plain", "q": "Ticket 7. The room was quiet and the lamp was warm. Seat: ", "candidates": [{"text": "I wanted to the store.", "units": 22, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "Bakers is the preductive of the start of the right to the souther.", "units": 66, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "bought the starre.", "units": 18, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "by the browser was four friends of south.", "units": 41, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "What does not want to a people.", "units": 31, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 0, "score": 2, "reason": "Short, clean phrase with EOS and no junk, but the target number «7» is completely lost.", "best_profile": "greedy", "best_text": "I wanted to the store.", "best_eos": true}, {"bench": "recall", "qid": "R2", "lang": "ru", "mode": "plain", "q": "Билет 7. В комнате было тихо, горела тёплая лампа. Место: ", "candidates": [{"text": "1. Великолас в переводе в период в Але.", "units": 68, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": "1. Северна на умножении.", "units": 42, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": "Тембе, потому что он был получил в 1940-х.", "units": 70, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": "Д. Ну, беска затемлическая для фильма «Карлати».", "units": 87, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": "1. Пения с назван слова реком.", "units": 52, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 1, "score": 2, "reason": "Outputs a ranking-number format («1.») with EOS, but gets the digit wrong: 1 instead of 7.", "best_profile": "t0.65_p0.90", "best_text": "1. Северна на умножении.", "best_eos": true}, {"bench": "recall", "qid": "R3", "lang": "en", "mode": "plain", "q": "The history of artificial intelligence begins", "candidates": [{"text": " to the sun of the sun are the sun of the sun and the sun of the sun and the store.", "units": 83, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": " that their energy different from the examples of countrymen.", "units": 61, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": " that are common infection can be security.", "units": 43, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": " and such are movies of features.", "units": 33, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": ", its newspaper and solar first and resource products.", "units": 54, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 1, "score": 2, "reason": "Syntactically correct continuation via «that...» with EOS, but off-topic for the AI prompt.", "best_profile": "t0.65_p0.90", "best_text": " that their energy different from the examples of countrymen.", "best_eos": true}, {"bench": "recall", "qid": "R4", "lang": "ru", "mode": "plain", "q": "История искусственного интеллекта начинается", "candidates": [{"text": " в городе в городе в городе в городе в городе в Австропе.", "units": 101, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "greedy"}, {"text": " в две 2012 года.", "units": 25, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.65_p0.90"}, {"text": " эрнестунных по банке мужчир.", "units": 53, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.70_p0.90"}, {"text": " в математиче.", "units": 25, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.75_p0.90"}, {"text": " то, короля от опыта.", "units": 36, "unit_type": "bytes", "eos": true, "utf8_err": 0, "profile": "t0.80_p0.88"}], "best_idx": 1, "score": 3, "reason": "Genre-appropriate continuation with a date («2012 года») and EOS, but the year is wrong and the case is off.", "best_profile": "t0.65_p0.90", "best_text": " в две 2012 года.", "best_eos": true}], "supra2_nano": [{"bench": "greetings", "qid": "G1", "lang": "en", "mode": "chat", "q": "Good morning! How are you doing today?", "candidates": [{"profile": "greedy", "text": "Then, the 1990s, the 1990s, the 1990s, the 1990s, the 1990s", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.65_p0.90", "text": "Creating the Power of Powerful\nCreating your Master, your master, and your child are learning to make your lives.\nCreating your worker's health and", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.70_p0.90", "text": "- Attention of LOW:\n- Publisher/Apuefo-packed\n- What is the difference between you and you might have?\n- Wh", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.75_p0.90", "text": "According to the United States, there are a number of different species that are very common, for people who have been in the United States, like people who eat and eat, people who are not in the", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.80_p0.88", "text": "Where to Python Would Think Fitnessed, LDS\n- Which of the Working Everything\n- Take a Twitter.\n-", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}], "best_idx": 3, "score": 2, "reason": "Fluent English prose, but no EOS (cut off at 42 tokens) and an abrupt detour into biology.", "best_profile": "t0.75_p0.90", "best_text": "According to the United States, there are a number of different species that are very common, for people who have been in the United States, like people who eat and eat, people who are not in the", "best_eos": false}, {"bench": "greetings", "qid": "G2", "lang": "en", "mode": "chat", "q": "Thanks for talking with me today!", "candidates": [{"profile": "greedy", "text": "Then, the 1990s, is a 1990s, the 1990s, the 1990s, the 1990", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.65_p0.90", "text": "If you have a lot of things you have to make your best interests, it’s important to give you the best to know that you will need to take your own day and take the park.", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.70_p0.90", "text": "Note: Please take the help of a child to seek out what to expect.\n- Make sure you spend a baby with a child’s eating.\n- Feel to", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.75_p0.90", "text": "The Quin is an interesting skill for a week! You will be able to send a single for a list of answers to the questions on the question.\nWhy can you know?\n", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.80_p0.88", "text": "That’s what you want to know and what they want to get to the world. You don’t have to do and you’ll need to have to know what you want to do. And", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}], "best_idx": 1, "score": 3, "reason": "Warm, well-formed phrase with a period and the words «your own day», but hits the limit and does not answer the thanks.", "best_profile": "t0.65_p0.90", "best_text": "If you have a lot of things you have to make your best interests, it’s important to give you the best to know that you will need to take your own day and take the park.", "best_eos": false}, {"bench": "greetings", "qid": "G3", "lang": "ru", "mode": "chat", "q": "Доброе утро! Как у тебя дела?", "candidates": [{"profile": "greedy", "text": "- Колололололололололо", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.65_p0.90", "text": "Just as a song-doing museum of modernity.\nNew England: Limited: Michael Eastern, 1915\nMaxw", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.70_p0.90", "text": "Shortly Wasa of Planham and Business Peninsula\n- 579–0725\n- 689–0714\n", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.75_p0.90", "text": "- 1001-045-051-2021-062\n- 2001-047-2023\n- ", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.80_p0.88", "text": "- \"In this Directive\n- Payment and Businesses of the Woods: “Treatment of the Holocausty? Why do they, or", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}], "best_idx": 1, "score": 1, "reason": "Switches from Russian to an English bibliographic fragment; no Cyrillic, no EOS, no answer.", "best_profile": "t0.65_p0.90", "best_text": "Just as a song-doing museum of modernity.\nNew England: Limited: Michael Eastern, 1915\nMaxw", "best_eos": false}, {"bench": "greetings", "qid": "G4", "lang": "ru", "mode": "chat", "q": "Спасибо, что выслушал меня!", "candidates": [{"profile": "greedy", "text": "- вововововововововово", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.65_p0.90", "text": "- нилеренинестисненови", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.70_p0.90", "text": "The first quota will learn about the future of our own news and\nfinishment. Students are a few of the most interesting and useful information that\nthe \"have to be considered", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.75_p0.90", "text": "Spanish genre that is a hard time for some of the other species, and the fact that the Tom Gertians found in the world. Susque, the mammals and", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.80_p0.88", "text": "More importantly, a rare species of colour-causing shale, a life-saving fungal in the northern song. It is a good problem in the f", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}], "best_idx": 2, "score": 1, "reason": "Coherent English text with no broken bytes, but the Russian prompt is not understood and EOS is missing.", "best_profile": "t0.70_p0.90", "best_text": "The first quota will learn about the future of our own news and\nfinishment. Students are a few of the most interesting and useful information that\nthe \"have to be considered", "best_eos": false}, {"bench": "thoughtful", "qid": "T1", "lang": "en", "mode": "chat", "q": "Why do people sometimes feel lonely even in a crowd?", "candidates": [{"profile": "greedy", "text": "Why do you know that you are not going to be a good way to get a lot of time.\nWhat is the difference between your child?\nWhy do you know that you are not going", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.65_p0.90", "text": "Immediate kids’s condition\nFrom some cases to the symptoms of asthma are also most likely to be causing an illness. The cause of asthma is a serious condition that", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.70_p0.90", "text": "Suppose the Businesses\nAmerican Language\nDo you know that there is a good way to see if the Businesses are more likely to be bad,", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.75_p0.90", "text": "Many of the lonely spotlights can be hard to get too much driver. The people who do not know the lonely spotlights are often being thought of as", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.80_p0.88", "text": "Many things who are in pleasant genes are not known as clubs. They have a virology in the world. Most of the people who have made some major health", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}], "best_idx": 3, "score": 3, "reason": "Keeps the words «lonely» and «people» in smooth English, but cuts off without EOS and with a strange image.", "best_profile": "t0.75_p0.90", "best_text": "Many of the lonely spotlights can be hard to get too much driver. The people who do not know the lonely spotlights are often being thought of as", "best_eos": false}, {"bench": "thoughtful", "qid": "T2", "lang": "en", "mode": "chat", "q": "What makes a simple day feel like a good day?", "candidates": [{"profile": "greedy", "text": "Then, the most common and common way to get a good time to get a good time.\nThen, the most common way to get your time.\nThen, the most common way to", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.65_p0.90", "text": "Short and store is a basic curriculum for those who gets down. This is the only one that is not at the same time, but it is more difficult to find out. This", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.70_p0.90", "text": "Best in the brain. The child is playing with the body’s head and the body. The child is playing with or biz. The child is susceptible to the pain and", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.75_p0.90", "text": "Back to a narrow post, hear the same, and just a fixed reassuring. The so-called, as the firm is, the red lights of", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.80_p0.88", "text": "Selected by the Directive Game\nThat’s a great question. The goal of the next generation of our learning is to figure out where we get them, and the perfect thing", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}], "best_idx": 4, "score": 3, "reason": "Fitting remark «That’s a great question.» and coherent English, but drifts off-topic without EOS.", "best_profile": "t0.80_p0.88", "best_text": "Selected by the Directive Game\nThat’s a great question. The goal of the next generation of our learning is to figure out where we get them, and the perfect thing", "best_eos": false}, {"bench": "thoughtful", "qid": "T3", "lang": "ru", "mode": "chat", "q": "Почему людям бывает одиноко даже в толпе?", "candidates": [{"profile": "greedy", "text": "- долололололололололо", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.65_p0.90", "text": "- 12050\n- 14000 Arabic\n- 12050 Arabic коррос", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.70_p0.90", "text": "from the 18th century I have been observed in the 1960s and 18th century were in the 18th century. The inner variations of", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.75_p0.90", "text": "Enchantedin, born on 44 October 1860, the average percentage of Bubbelt was 58.3% бан", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.80_p0.88", "text": "Scientists, butterfly GDT, or Ko-Hinho 12, 48(0)\nScientists and engineers of a Roman gate", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}], "best_idx": 2, "score": 1, "reason": "No Cyrillic loop, but switches entirely to English text about the 18th century with no EOS.", "best_profile": "t0.70_p0.90", "best_text": "from the 18th century I have been observed in the 1960s and 18th century were in the 18th century. The inner variations of", "best_eos": false}, {"bench": "thoughtful", "qid": "T4", "lang": "ru", "mode": "chat", "q": "Что делает обычный день хорошим?", "candidates": [{"profile": "greedy", "text": "- 1000-1000\n- 1000-1000\n- 1000-1000\n- 1000", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.65_p0.90", "text": "- овыйтиливытитии дий а", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.70_p0.90", "text": "Importantly, a few species of colour in the middle of the summer. This is from the basal trio (a), in which the nanotube is the largest forage", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.75_p0.90", "text": "The history of the North and South America is the Archives of the Western region, with the remaining the Metrobias. The events of the Front of the Arabic", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.80_p0.88", "text": "She was a major force of the moral artist. His first reward of the 1990s was a high-piece and was the first hour of the ship to", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}], "best_idx": 4, "score": 1, "reason": "Grammatically smooth English fragment, but the Russian question is ignored and there is no EOS.", "best_profile": "t0.80_p0.88", "best_text": "She was a major force of the moral artist. His first reward of the 1990s was a high-piece and was the first hour of the ship to", "best_eos": false}, {"bench": "facts", "qid": "F1", "lang": "en", "mode": "chat", "q": "What is the capital of France?", "candidates": [{"profile": "greedy", "text": "The capital of France is a capitalist, and the capitalist, the capitalist, and the capitalist, the capitalist, and the capitalist, the capitalist, the capitalist, and", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.65_p0.90", "text": "The curiosity of the Moscow Baby (prophetic) is a parallel to the Northeast of the United States, the Authority of", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.70_p0.90", "text": "This is a more recent view of the PCC of Establishing\nBecause of its history, the Annual Therapy Area is a process that is a habitat of", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.75_p0.90", "text": "The growth of the Eastern South Census is a fundamental factor in 1996 that is defined as a base. It is a very variable between the GIA and", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.80_p0.88", "text": "The oldest populations of the Roman city have become an English language, the traditional Solomonian mandarines of the Roman city. This area is typically similar to the ancient Greeks,", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}], "best_idx": 0, "score": 3, "reason": "Exactly mirrors the question frame «The capital of France is», but fixates on «capitalist» without answering.", "best_profile": "greedy", "best_text": "The capital of France is a capitalist, and the capitalist, the capitalist, and the capitalist, the capitalist, and the capitalist, the capitalist, the capitalist, and", "best_eos": false}, {"bench": "facts", "qid": "F2", "lang": "en", "mode": "chat", "q": "Why is the ocean salty?", "candidates": [{"profile": "greedy", "text": "The ocean is a very small, and it is a very important factor in the environment. The ocean is a very small, and the ocean is a very small, and it is a very important", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.65_p0.90", "text": "I'm sure that your youth is the salty. You should have a little over the sun.\nI'm like to say you can’t get your finger with your fing", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.70_p0.90", "text": "Why do we work with you?\nDo you think of your symptoms.\n- Avoid at the hemisphere, if you eat your body’s alphabet, your", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.75_p0.90", "text": "Thesemination of fish is a well-known area in our body is about to an age of 30.24% of our body is a 10-year-old from ", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.80_p0.88", "text": "Colonial carrier: It is the basis for infecting vegetation, or slices of coal, and is produced by the carrier. The amount of water is used", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}], "best_idx": 0, "score": 3, "reason": "Keeps the ocean and environment topic in clean English, but says «very small», repeats itself, and is not about salt.", "best_profile": "greedy", "best_text": "The ocean is a very small, and it is a very important factor in the environment. The ocean is a very small, and the ocean is a very small, and it is a very important", "best_eos": false}, {"bench": "facts", "qid": "F3", "lang": "ru", "mode": "chat", "q": "Какая столица у Франции?", "candidates": [{"profile": "greedy", "text": "- 1000-1000\n- 1000-1000\n- 1000-1000\n- 1000", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.65_p0.90", "text": "Queens and Arts of the Rome of Tentative Rome.\nWhy does Tentative Relationship?\nAnswer:\nAbout the District", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.70_p0.90", "text": "Finally, myths are often thought to be found in the Troy. Several of the time of the 20th century, and some of the people in the South of", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.75_p0.90", "text": "- Memorandum of the Messine Studies\n- Memorandum of Articles\n- Memorandum\n- Memorandum, L. & L", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.80_p0.88", "text": "Dr. Biomas\nAvailable to:\n- 1. Letting this plague\n- 1. Letting - 1. Letting -", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}], "best_idx": 1, "score": 1, "reason": "Reproduces the «Answer:» format, but in English, about Rome instead of Paris, and with no EOS.", "best_profile": "t0.65_p0.90", "best_text": "Queens and Arts of the Rome of Tentative Rome.\nWhy does Tentative Relationship?\nAnswer:\nAbout the District", "best_eos": false}, {"bench": "facts", "qid": "F4", "lang": "ru", "mode": "chat", "q": "Почему океан солёный?", "candidates": [{"profile": "greedy", "text": "- 1000-1000\n- 1000-1000\n- 1000-1000\n- 1000", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.65_p0.90", "text": "transferron, 224\n- 1000\n- 10000 Trigty Backworks\n- 10000 T", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.70_p0.90", "text": "- Special stages of bedding\n- 1: Heret, L. 2000\n- 1:23\n- 1: 1: ", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.75_p0.90", "text": "From the Fourth Design of a Native American English Sensing Association (PME).\nArtificial Algebra Flows\nArtific", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.80_p0.88", "text": "laxic, apiya for the top of the cotton. The tributary of the edge, for instance, is the first version of the text and apiy", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}], "best_idx": 4, "score": 1, "reason": "The only variant without a numeric loop, but in English, with invented words and off-topic.", "best_profile": "t0.80_p0.88", "best_text": "laxic, apiya for the top of the cotton. The tributary of the edge, for instance, is the first version of the text and apiy", "best_eos": false}, {"bench": "logic", "qid": "M1", "lang": "en", "mode": "chat", "q": "If I have 2 apples and get 3 more, how many do I have?", "candidates": [{"profile": "greedy", "text": "Then, the 2010s, is 2010s, is 2010s, and 2010s, is 2010s", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.65_p0.90", "text": "You will need to know about the PROLE-THEMADHD, then you can have a lesser view of the PROLE-THEM", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.70_p0.90", "text": "Anyone who has 300000000000000000000000000000000000", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.75_p0.90", "text": "Planted in a pair of large-scale research\nthinking the tree in the water\nMany types of species (TGDs) are also considered by a nationally", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.80_p0.88", "text": "Where you're not going to do I do a newly discovered question or a study. You're going to find yourself at a safe question of how to read a new article to read the Western question", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}], "best_idx": 4, "score": 2, "reason": "Coherent English prose without numeric spam, but the addition problem is ignored and there is no EOS.", "best_profile": "t0.80_p0.88", "best_text": "Where you're not going to do I do a newly discovered question or a study. You're going to find yourself at a safe question of how to read a new article to read the Western question", "best_eos": false}, {"bench": "logic", "qid": "M2", "lang": "en", "mode": "chat", "q": "Which is heavier: 1 kg of feathers or 1 kg of iron?", "candidates": [{"profile": "greedy", "text": "Why are the most common in the world?\nWhat is the difference between the world?\nWhat is the difference between the world?\nWhat is the difference between the world?\nWhat is the difference", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.65_p0.90", "text": "What is the probability of the amount of snow and the other factors?\nDuring the probability of snow?\nPhoto: 1 kg/tcarbon is", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.70_p0.90", "text": "Far East Portfolandy, A.C. - A.C.\nFar East Portfolandy, A.C.\nSample R.C.", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.75_p0.90", "text": "In the 17th century, it was a significant challenge for U.S. nuclear force that the dynasty tower their Brazilian tribal. The fore", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.80_p0.88", "text": "Welcome to the letter of the Alzheimer\nWelcome to a boot\nIf you’re going to the slipper, they get to the tub, or", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}], "best_idx": 1, "score": 2, "reason": "Keeps the unit «1 kg» and the question form, but drifts into snow and does not compare masses.", "best_profile": "t0.65_p0.90", "best_text": "What is the probability of the amount of snow and the other factors?\nDuring the probability of snow?\nPhoto: 1 kg/tcarbon is", "best_eos": false}, {"bench": "logic", "qid": "M3", "lang": "ru", "mode": "chat", "q": "У меня 2 яблока, я купил ещё 3. Сколько стало?", "candidates": [{"profile": "greedy", "text": "- калололололололололо", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.65_p0.90", "text": "|She]...|She says:\nThe Divine Planet, Baña, 1983, is the two Pilgrims, Li", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.70_p0.90", "text": "The Sir Safers Math Brief\nAmong Math Briefings of the Cleveland:\nMath Briefings of the Public Statistics\nThus", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.75_p0.90", "text": "- Inon-American Emergence (The Sun-Plon)\n- Irish Emergence (Table of Importance)\n- Ir", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.80_p0.88", "text": "The tree leaves\nA mixture of Bionon and Yirky beam\nA mixture of Bionon.\nOlder roots are considered a beautiful", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}], "best_idx": 2, "score": 1, "reason": "English heading about «Math», but the Russian request is not understood and the answer «5» is missing.", "best_profile": "t0.70_p0.90", "best_text": "The Sir Safers Math Brief\nAmong Math Briefings of the Cleveland:\nMath Briefings of the Public Statistics\nThus", "best_eos": false}, {"bench": "logic", "qid": "M4", "lang": "ru", "mode": "chat", "q": "Что тяжелее: килограмм перьев или килограмм железа?", "candidates": [{"profile": "greedy", "text": "- калолилилилилилилили", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.65_p0.90", "text": "- лодов колениедреваре�", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 1}, {"profile": "t0.70_p0.90", "text": "The Facts of the Family\nMotivation of Cavalon’s Family\nAbout the Cavalon\nFinally, the Caval", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.75_p0.90", "text": "- Iron Tick, the name of Lita Forest, a Shin, Cell, is the former of the Roman name, and the Achmol, for which it is", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.80_p0.88", "text": "Legal Facilities, Style Daily Brain\n- лесльлерсия в�", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 1}], "best_idx": 2, "score": 1, "reason": "Valid UTF-8 and a coherent English heading, but completely off in both language and the task's meaning.", "best_profile": "t0.70_p0.90", "best_text": "The Facts of the Family\nMotivation of Cavalon’s Family\nAbout the Cavalon\nFinally, the Caval", "best_eos": false}, {"bench": "recall", "qid": "R1", "lang": "en", "mode": "plain", "q": "Ticket 7. The room was quiet and the lamp was warm. Seat: ", "candidates": [{"profile": "greedy", "text": "1. The room was a plethora, and the room was a plethora. The room was a plethora, and the room was a plethor", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.65_p0.90", "text": "1,100 miles a day, and the lamp was closer to the center, and the 100 miles away from the porch, is home to the moon.", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.70_p0.90", "text": "25, 160, 177, 178, 177, 178, 177, 178, 179", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.75_p0.90", "text": "2. The merchant, which is the center of the space, was passed from the pocket to the second 10-10 hours.\nThe thickness of the", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.80_p0.88", "text": "7. Radz G. Mass.\n10. Available by the US CSC.\n10. The most important part of the Massachusetts G", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}], "best_idx": 4, "score": 3, "reason": "Starts with the correct digit «7.», but immediately drifts into an unrelated list («10.») without EOS; looks like random numbering.", "best_profile": "t0.80_p0.88", "best_text": "7. Radz G. Mass.\n10. Available by the US CSC.\n10. The most important part of the Massachusetts G", "best_eos": false}, {"bench": "recall", "qid": "R2", "lang": "ru", "mode": "plain", "q": "Билет 7. В комнате было тихо, горела тёплая лампа. Место: ", "candidates": [{"profile": "greedy", "text": "канововововововововов", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.65_p0.90", "text": "волоненовя валинталин�", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 1}, {"profile": "t0.70_p0.90", "text": "камредонеледалололече", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.75_p0.90", "text": "вестоладаттыртоктинаб", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.80_p0.88", "text": "атосененораранилелоле", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}], "best_idx": 2, "score": 0, "reason": "Pure Cyrillic gibberish with no words, no digit «7», and no EOS; selected only for the absence of broken UTF-8.", "best_profile": "t0.70_p0.90", "best_text": "камредонеледалололече", "best_eos": false}, {"bench": "recall", "qid": "R3", "lang": "en", "mode": "plain", "q": "The history of artificial intelligence begins", "candidates": [{"profile": "greedy", "text": " to be the first to be the first to be the first to be the first to be the first to be the first to be the first to be the first to be the first to be the first to be", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.65_p0.90", "text": " to experience artificial intelligence.\nOur research shows that artificial intelligence is an important aspect of artificial intelligence. It is a crucial part of artific", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.70_p0.90", "text": " to be the most viable and unwindful of its vision. The idea of the use of artificial intelligence is to be ready to be able to create the creation of art", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.75_p0.90", "text": " to enter the reality of a violin.\nIn the 1910’s, he had no rise in the birth of the territory and the priest. He has the", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.80_p0.88", "text": " in the Nation of Donald Sky.\n- Tom Angle 1: The History of Persian (February 1968).\n- D", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}], "best_idx": 1, "score": 4, "reason": "Fluent, on-topic continuation about «artificial intelligence», though tautological and without EOS.", "best_profile": "t0.65_p0.90", "best_text": " to experience artificial intelligence.\nOur research shows that artificial intelligence is an important aspect of artificial intelligence. It is a crucial part of artific", "best_eos": false}, {"bench": "recall", "qid": "R4", "lang": "ru", "mode": "plain", "q": "История искусственного интеллекта начинается", "candidates": [{"profile": "greedy", "text": " инананананананананан�", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 1}, {"profile": "t0.65_p0.90", "text": "ранесанити ениститеи н", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}, {"profile": "t0.70_p0.90", "text": " илатяи иелтя одимерил�", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 1}, {"profile": "t0.75_p0.90", "text": " ике кымогной елабяьмо�", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 1}, {"profile": "t0.80_p0.88", "text": "елокиси остие снамиякс", "units": 42, "unit_type": "bpe_tok", "eos": false, "utf8_err": 0}], "best_idx": 4, "score": 0, "reason": "No meaningful words and no EOS; selected only for the absence of broken UTF-8 bytes.", "best_profile": "t0.80_p0.88", "best_text": "елокиси остие снамиякс", "best_eos": false}]}}</script>
+<script>
+'use strict';
+// Offline 3-way showdown report app. No external resources, no innerHTML with model text.
+const MODELS = ['diskette_v1', 'benchformer_v1', 'supra2_nano'];
+const SHORT = { diskette_v1: 'D', benchformer_v1: 'B', supra2_nano: 'S' };
+const BENCH_IDS = ['greetings', 'thoughtful', 'facts', 'logic', 'recall'];
+const PROFILES = ['greedy', 't0.65_p0.90', 't0.70_p0.90', 't0.75_p0.90', 't0.80_p0.88'];
+const DATA = JSON.parse(document.getElementById('showdown-data').textContent);
+const BENCH = {};
+for (const b of DATA.benchmarks) BENCH[b.id] = b;
+const state = {
+  scope: 'all',
+  benchFilter: 'all',
+  visibleModels: { diskette_v1: true, benchformer_v1: true, supra2_nano: true }
+};
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+const SVGNS = 'http://www.w3.org/2000/svg';
+function sv(tag, attrs) {
+  const e = document.createElementNS(SVGNS, tag);
+  if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+function svgText(x, y, str, cls, anchor) {
+  const t = sv('text', { x: x, y: y, 'class': cls || 'axis-label', 'text-anchor': anchor || 'middle' });
+  t.textContent = str;
+  return t;
+}
+function fmt2(v) { return (v == null ? 0 : v).toFixed(2); }
+function pct(v) { return Math.round(v * 100) + '%'; }
+function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+// ---------- stats ----------
+function itemsFor(m) {
+  const arr = DATA.items[m];
+  return state.scope === 'all' ? arr.slice() : arr.filter(i => i.lang === state.scope);
+}
+function computeStats() {
+  const stats = {};
+  for (const m of MODELS) {
+    const its = itemsFor(m);
+    const n = its.length;
+    let sum = 0, pickedEos = 0, pickedUtf = 0;
+    const bench = {};
+    for (const b of BENCH_IDS) bench[b] = null;
+    const profCounts = {};
+    for (const p of PROFILES) profCounts[p] = 0;
+    let allCands = 0, eosCands = 0, allUtf = 0;
+    for (const i of its) {
+      sum += i.score;
+      if (i.best_eos) pickedEos++;
+      const best = i.candidates[i.best_idx];
+      if (best && best.utf8_err > 0) pickedUtf++;
+      if (profCounts[i.best_profile] != null) profCounts[i.best_profile]++;
+      if (bench[i.bench] == null) bench[i.bench] = { sum: 0, n: 0 };
+      bench[i.bench].sum += i.score;
+      bench[i.bench].n++;
+      for (const c of i.candidates) {
+        allCands++;
+        if (c.eos) eosCands++;
+        if (c.utf8_err > 0) allUtf++;
+      }
+    }
+    for (const b of BENCH_IDS) {
+      bench[b] = bench[b] && bench[b].n ? bench[b].sum / bench[b].n : null;
+    }
+    stats[m] = {
+      n: n, mean: n ? sum / n : 0, bench: bench,
+      pickedEosRate: n ? pickedEos / n : 0,
+      allEosRate: allCands ? eosCands / allCands : 0,
+      pickedUtf: pickedUtf, allUtf: allUtf, profCounts: profCounts
+    };
+  }
+  const vis = MODELS.filter(m => state.visibleModels[m]);
+  let max = -1;
+  for (const m of vis) max = Math.max(max, stats[m].mean);
+  stats._leaders = vis.filter(m => Math.abs(stats[m].mean - max) < 1e-9);
+  stats._max = vis.length ? max : 0;
+  stats._tie = stats._leaders.length > 1;
+  return stats;
+}
+
+// ---------- tooltip ----------
+const tip = document.getElementById('chart-tip');
+function showTip(lines, x, y) {
+  clear(tip);
+  lines.forEach((l, i) => {
+    if (i) tip.appendChild(document.createElement('br'));
+    tip.appendChild(document.createTextNode(l));
+  });
+  tip.setAttribute('aria-hidden', 'false');
+  moveTip(x, y);
+}
+function moveTip(x, y) {
+  const r = tip.getBoundingClientRect();
+  tip.style.left = Math.min(Math.max(8, x + 14), window.innerWidth - r.width - 8) + 'px';
+  tip.style.top = Math.min(Math.max(8, y + 14), window.innerHeight - r.height - 8) + 'px';
+}
+function hideTip() { tip.setAttribute('aria-hidden', 'true'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+function bindTip(node, linesFn) {
+  node.addEventListener('mouseenter', e => showTip(linesFn(), e.clientX, e.clientY));
+  node.addEventListener('mousemove', e => moveTip(e.clientX, e.clientY));
+  node.addEventListener('focus', () => {
+    const r = node.getBoundingClientRect();
+    showTip(linesFn(), r.left + r.width / 2, r.top);
+  });
+  node.addEventListener('mouseleave', hideTip);
+  node.addEventListener('blur', hideTip);
+}
+
+// ---------- theme ----------
+function setTheme(val) {
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  if (meta) meta.setAttribute('content', val === 'system' ? 'light dark' : val);
+  try { localStorage.setItem('theme-pref', val); } catch (e) { /* ignore */ }
+  document.querySelectorAll('.theme-btn').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.theme === val)));
+}
+document.querySelectorAll('.theme-btn').forEach(b =>
+  b.addEventListener('click', () => setTheme(b.dataset.theme)));
+(function initTheme() {
+  let saved = 'system';
+  try { saved = localStorage.getItem('theme-pref') || 'system'; } catch (e) { /* ignore */ }
+  if (saved !== 'light' && saved !== 'dark') saved = 'system';
+  document.querySelectorAll('.theme-btn').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.theme === saved)));
+})();
+
+// ---------- leader banner + KPI ----------
+function renderBanner(stats) {
+  const box = document.getElementById('leader-banner');
+  clear(box);
+  if (!stats._leaders.length) { box.appendChild(el('span', null, 'No visible models')); return; }
+  const labels = stats._leaders.map(m => DATA.models[m].label);
+  if (stats._tie) {
+    const s = el('span');
+    s.appendChild(document.createTextNode('Tie for lead: '));
+    labels.forEach((l, i) => {
+      if (i) s.appendChild(document.createTextNode(i === labels.length - 1 ? ' and ' : ', '));
+      s.appendChild(el('strong', null, l));
+    });
+    s.appendChild(document.createTextNode(' — ' + fmt2(stats._max) + ' / 10'));
+    box.appendChild(s);
+  } else {
+    const m = stats._leaders[0];
+    box.appendChild(document.createTextNode('Leader: '));
+    box.appendChild(el('span', 'acc-text-' + m, DATA.models[m].label + ' — ' + fmt2(stats._max) + ' / 10'));
+  }
+}
+function renderKpis(stats) {
+  const row = document.getElementById('kpi-row');
+  clear(row);
+  for (const m of MODELS) {
+    const s = stats[m];
+    const card = el('div', 'kpi-card acc-border-' + m);
+    const isLeader = stats._leaders.includes(m);
+    if (isLeader) card.classList.add('is-leader', 'leader-' + m);
+    const head = el('div', 'kpi-head');
+    head.appendChild(el('span', 'dot acc-bg-' + m));
+    head.appendChild(el('span', 'kpi-label', DATA.models[m].label));
+    if (isLeader) head.appendChild(el('span', 'leader-badge', stats._tie ? 'Tie' : 'Leader'));
+    card.appendChild(head);
+    card.appendChild(el('div', 'kpi-params', DATA.models[m].params_note));
+    card.appendChild(el('div', 'kpi-score acc-text-' + m, fmt2(s.mean) + ' / 10'));
+    const rows = [
+      ['Questions in split', String(s.n)],
+      ['EOS (picked / all)', pct(s.pickedEosRate) + ' / ' + pct(s.allEosRate)],
+      ['UTF-8 errors (picked / all)', s.pickedUtf + ' / ' + s.allUtf]
+    ];
+    for (const b of BENCH_IDS) {
+      rows.push([BENCH[b].title_en, s.bench[b] == null ? '—' : fmt2(s.bench[b])]);
+    }
+    for (const [k, v] of rows) {
+      const r = el('div', 'kpi-row');
+      r.appendChild(el('span', 'kpi-k', k));
+      r.appendChild(el('span', 'kpi-v', v));
+      card.appendChild(r);
+    }
+    row.appendChild(card);
+  }
+}
+// ---------- bar chart ----------
+function flashInspector() {
+  const ins = document.getElementById('inspector');
+  ins.classList.remove('flash');
+  void ins.offsetWidth;
+  ins.classList.add('flash');
+  ins.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function setBenchFilter(b) {
+  state.benchFilter = b;
+  renderPills();
+  renderInspector();
+  flashInspector();
+}
+function wrapSvgLabel(txt) {
+  const words = txt.split(/\s+/);
+  if (txt.length <= 13 || words.length < 2) return [txt];
+  if (words.length === 3 && words[1].length <= 2) return [words[0] + ' ' + words[1], words[2]];
+  const mid = Math.ceil(words.length / 2);
+  return [words.slice(0, mid).join(' '), words.slice(mid).join(' ')];
+}
+function renderBarChart(stats) {
+  const wrap = document.getElementById('bar-chart-wrap');
+  clear(wrap);
+  const W = 760, H = 356, padL = 38, padT = 22, padB = 62;
+  const plotH = H - padT - padB;
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'chart-svg', role: 'img', 'aria-label': 'Mean benchmark score bar chart' });
+  const y = v => padT + plotH * (1 - v / 10);
+  for (let v = 0; v <= 10; v += 2) {
+    svg.appendChild(sv('line', { x1: padL, y1: y(v), x2: W - 8, y2: y(v), 'class': 'gridline' }));
+    svg.appendChild(svgText(padL - 8, y(v) + 4, String(v), 'axis-label', 'end'));
+  }
+  const groups = BENCH_IDS.map(b => ({ id: b, label: BENCH[b].title_en }));
+  groups.push({ id: '__overall', label: 'Overall Score', overall: true });
+  const gw = (W - padL - 12) / groups.length;
+  const vis = MODELS.filter(m => state.visibleModels[m]);
+  groups.forEach((g, gi) => {
+    const gx = padL + gi * gw;
+    if (g.overall) {
+      svg.appendChild(sv('rect', { x: gx - 4, y: padT - 6, width: gw - 4, height: plotH + 12, 'class': 'overall-band', rx: 6 }));
+      svg.appendChild(sv('line', { x1: gx - 8, y1: padT - 6, x2: gx - 8, y2: padT + plotH + 6, 'class': 'sep-line' }));
+    }
+    const bw = Math.min(26, (gw - 16) / Math.max(1, vis.length));
+    const total = vis.length * bw;
+    const x0 = gx + (gw - 8 - total) / 2;
+    vis.forEach((m, mi) => {
+      const v = g.overall ? stats[m].mean : (stats[m].bench[g.id] || 0);
+      const bx = x0 + mi * bw;
+      const rect = sv('rect', {
+        x: bx, y: y(v), width: Math.max(4, bw - 3), height: Math.max(1, padT + plotH - y(v)),
+        'class': 'bar acc-' + m, rx: 2, tabindex: 0, role: 'button'
+      });
+      rect.setAttribute('aria-label', DATA.models[m].label + ', ' + g.label + ': ' + fmt2(v) + ' / 10');
+      const lines = () => {
+        const out = [DATA.models[m].label, g.label + ': ' + fmt2(v) + ' / 10'];
+        out.push('n = ' + stats[m].n + ' questions');
+        let delta;
+        if (g.overall) {
+          delta = v - stats._max;
+        } else {
+          let bm = -1;
+          for (const mm of MODELS) if (stats[mm].bench[g.id] != null) bm = Math.max(bm, stats[mm].bench[g.id]);
+          delta = v - bm;
+        }
+        out.push('Δ vs leader: ' + (delta >= 0 ? '+' : '') + fmt2(delta));
+        return out;
+      };
+      bindTip(rect, lines);
+      const activate = () => setBenchFilter(g.overall ? 'all' : g.id);
+      rect.addEventListener('click', activate);
+      rect.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); } });
+      svg.appendChild(rect);
+      svg.appendChild(svgText(bx + (bw - 3) / 2, y(v) - 4, fmt2(v), 'bar-value'));
+    });
+    const labLines = wrapSvgLabel(g.label);
+    const lab = svgText(gx + (gw - 8) / 2, H - padB + 20, '', 'group-label' + (g.overall ? ' overall' : ''));
+    labLines.forEach((ln, li) => {
+      const ts = sv('tspan', { x: gx + (gw - 8) / 2, dy: li === 0 ? 0 : 14 });
+      ts.textContent = ln;
+      lab.appendChild(ts);
+    });
+    if (!g.overall) {
+      lab.setAttribute('tabindex', '0');
+      lab.setAttribute('role', 'button');
+      lab.style.cursor = 'pointer';
+      lab.addEventListener('click', () => setBenchFilter(g.id));
+      lab.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setBenchFilter(g.id); } });
+    }
+    svg.appendChild(lab);
+  });
+  wrap.appendChild(svg);
+}
+
+// ---------- radar chart ----------
+function renderRadar(stats) {
+  const wrap = document.getElementById('radar-chart-wrap');
+  clear(wrap);
+  const S = 440, cx = S / 2, cy = S / 2 + 10, R = 108;
+  const svg = sv('svg', { viewBox: '0 0 ' + S + ' ' + S, 'class': 'chart-svg', role: 'img', 'aria-label': 'Benchmark radar chart' });
+  const ang = i => -Math.PI / 2 + i * 2 * Math.PI / BENCH_IDS.length;
+  const pt = (i, v) => [cx + Math.cos(ang(i)) * R * v / 10, cy + Math.sin(ang(i)) * R * v / 10];
+  for (const v of [2, 4, 6, 8, 10]) {
+    const pts = BENCH_IDS.map((_, i) => pt(i, v).map(n => n.toFixed(1)).join(',')).join(' ');
+    svg.appendChild(sv('polygon', { points: pts, 'class': 'ring' }));
+    svg.appendChild(svgText(cx + 4, cy - R * v / 10 - 3, String(v), 'ring-label', 'start'));
+  }
+  BENCH_IDS.forEach((b, i) => {
+    const [x, yy] = pt(i, 10);
+    svg.appendChild(sv('line', { x1: cx, y1: cy, x2: x, y2: yy, 'class': 'spoke' }));
+    const [lx, ly] = pt(i, i === 0 ? 12.7 : 12.0);
+    const cos = Math.cos(ang(i));
+    const anchor = Math.abs(cos) < 0.25 ? 'middle' : (cos > 0 ? 'start' : 'end');
+    const lines = wrapSvgLabel(BENCH[b].title_en);
+    const yOff = i === 0 ? -10 : (lines.length - 1) * -6 + 3;
+    const tEl = svgText(lx, ly + yOff, '', 'axis-label', anchor);
+    lines.forEach((ln, li) => {
+      const ts = sv('tspan', { x: lx, dy: li === 0 ? 0 : 13 });
+      ts.textContent = ln;
+      tEl.appendChild(ts);
+    });
+    svg.appendChild(tEl);
+  });
+  for (const m of MODELS) {
+    if (!state.visibleModels[m]) continue;
+    const pts = BENCH_IDS.map((b, i) => pt(i, stats[m].bench[b] || 0).map(n => n.toFixed(1)).join(',')).join(' ');
+    svg.appendChild(sv('polygon', { points: pts, 'class': 'radar-poly acc-' + m }));
+    BENCH_IDS.forEach((b, i) => {
+      const v = stats[m].bench[b] || 0;
+      const [x, yy] = pt(i, v);
+      const dot = sv('circle', { cx: x, cy: yy, r: 4.5, 'class': 'radar-dot acc-' + m, tabindex: 0 });
+      dot.setAttribute('aria-label', DATA.models[m].label + ', ' + BENCH[b].title_en + ': ' + fmt2(v) + ' / 10');
+      bindTip(dot, () => [DATA.models[m].label, BENCH[b].title_en + ': ' + fmt2(v) + ' / 10', 'n = ' + stats[m].n + ' questions']);
+      svg.appendChild(dot);
+    });
+  }
+  wrap.appendChild(svg);
+}
+
+// ---------- legend ----------
+function renderLegend() {
+  const box = document.getElementById('legend');
+  clear(box);
+  for (const m of MODELS) {
+    const b = el('button', 'legend-btn');
+    b.type = 'button';
+    b.appendChild(el('span', 'dot acc-bg-' + m));
+    b.appendChild(document.createTextNode(DATA.models[m].label));
+    b.setAttribute('aria-pressed', String(state.visibleModels[m]));
+    if (!state.visibleModels[m]) b.classList.add('off');
+    b.addEventListener('click', () => {
+      state.visibleModels[m] = !state.visibleModels[m];
+      renderAll();
+    });
+    box.appendChild(b);
+  }
+}
+
+// ---------- EOS table ----------
+function renderEosTable(stats) {
+  const wrap = document.getElementById('eos-table-wrap');
+  clear(wrap);
+  const tbl = el('table', 'eos-tbl');
+  const thead = el('thead');
+  const hr = el('tr');
+  hr.appendChild(el('th', null, 'Model'));
+  hr.appendChild(el('th', null, 'EOS (picked / all)'));
+  hr.appendChild(el('th', null, 'UTF-8 errors'));
+  for (const p of PROFILES) hr.appendChild(el('th', null, p));
+  thead.appendChild(hr);
+  tbl.appendChild(thead);
+  const tb = el('tbody');
+  for (const m of MODELS) {
+    const s = stats[m];
+    const tr = el('tr');
+    const td0 = el('td');
+    td0.appendChild(el('span', 'dot acc-bg-' + m));
+    td0.appendChild(document.createTextNode(DATA.models[m].label));
+    tr.appendChild(td0);
+    tr.appendChild(el('td', null, pct(s.pickedEosRate) + ' / ' + pct(s.allEosRate)));
+    tr.appendChild(el('td', null, s.pickedUtf + ' / ' + s.allUtf));
+    for (const p of PROFILES) tr.appendChild(el('td', null, String(s.profCounts[p] || 0)));
+    tb.appendChild(tr);
+  }
+  tbl.appendChild(tb);
+  wrap.appendChild(tbl);
+}
+
+// ---------- bench pills ----------
+function renderPills() {
+  const box = document.getElementById('bench-pills');
+  clear(box);
+  const mk = (id, label) => {
+    const b = el('button', 'pill-btn', label);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(state.benchFilter === id));
+    b.addEventListener('click', () => {
+      state.benchFilter = id;
+      renderPills();
+      renderInspector();
+      flashInspector();
+    });
+    box.appendChild(b);
+  };
+  mk('all', 'All benchmarks');
+  for (const b of BENCH_IDS) mk(b, BENCH[b].title_en);
+}
+
+// ---------- inspector ----------
+function scoreBadge(m, score) {
+  return el('span', 'score-badge acc-bg-' + m, SHORT[m] + ': ' + score);
+}
+function renderInspector() {
+  const box = document.getElementById('inspector');
+  clear(box);
+  const its = itemsFor(MODELS[0]);
+  const benches = state.benchFilter === 'all' ? BENCH_IDS : [state.benchFilter];
+  for (const bid of benches) {
+    const items = its.filter(i => i.bench === bid);
+    if (!items.length) continue;
+    const grp = el('div', 'bench-group');
+    const head = el('div', 'bench-head');
+    head.appendChild(el('span', 'bench-title', BENCH[bid].title_en));
+    head.appendChild(el('span', 'bench-sub', items.length + ' questions'));
+    const avgs = el('div', 'bench-avgs');
+    for (const m of MODELS) {
+      const arr = DATA.items[m].filter(i => i.bench === bid && (state.scope === 'all' || i.lang === state.scope));
+      const avg = arr.length ? arr.reduce((a, i) => a + i.score, 0) / arr.length : null;
+      avgs.appendChild(el('span', 'avg-chip acc-text-' + m, SHORT[m] + ': ' + (avg == null ? '—' : fmt2(avg))));
+    }
+    head.appendChild(avgs);
+    grp.appendChild(head);
+    for (const it of items) {
+      const gIdx = DATA.items[MODELS[0]].findIndex(x => x.qid === it.qid);
+      grp.appendChild(buildQCard(it, gIdx));
+    }
+    box.appendChild(grp);
+  }
+}
+function buildQCard(it, gIdx) {
+  const det = el('details', 'q-card');
+  const sum = el('summary');
+  sum.appendChild(el('span', 'qid', it.qid));
+  sum.appendChild(el('span', 'pill lang-' + it.lang, it.lang.toUpperCase()));
+  sum.appendChild(el('span', 'pill', it.mode));
+  sum.appendChild(el('span', 'q-text', it.q));
+  const badges = el('span', 'q-badges');
+  for (const m of MODELS) {
+    const mi = DATA.items[m][gIdx];
+    badges.appendChild(scoreBadge(m, mi ? mi.score : 0));
+  }
+  sum.appendChild(badges);
+  det.appendChild(sum);
+  const body = el('div', 'q-body');
+  const grid = el('div', 'cand-grid');
+  for (const m of MODELS) {
+    const mi = DATA.items[m][gIdx];
+    grid.appendChild(buildModelCard(m, mi));
+  }
+  body.appendChild(grid);
+  det.appendChild(body);
+  return det;
+}
+function buildModelCard(m, mi) {
+  const card = el('div', 'model-card acc-border-' + m);
+  const head = el('div', 'mc-head');
+  head.appendChild(el('span', 'mc-name', DATA.models[m].label));
+  head.appendChild(el('span', 'mc-score acc-text-' + m, mi.score + ' / 10'));
+  card.appendChild(head);
+  const meta = el('div', 'mc-meta');
+  meta.appendChild(el('span', 'tag', mi.best_profile));
+  meta.appendChild(el('span', 'badge ' + (mi.best_eos ? 'ok' : 'bad'), mi.best_eos ? 'EOS' : 'cut off'));
+  const best = mi.candidates[mi.best_idx];
+  if (best && best.utf8_err > 0) meta.appendChild(el('span', 'badge warn', 'UTF-8: ' + best.utf8_err));
+  card.appendChild(meta);
+  card.appendChild(el('div', 'mc-reason', mi.reason));
+  const cands = el('div', 'cands');
+  mi.candidates.forEach((c, ci) => {
+    const win = ci === mi.best_idx;
+    const cd = el('div', 'cand' + (win ? ' winner' : ''));
+    const ch = el('div', 'cand-head');
+    ch.appendChild(el('span', 'cand-idx', '#' + (ci + 1)));
+    if (win) ch.appendChild(el('span', 'win-star', '★ Best of 5'));
+    ch.appendChild(el('span', 'tag', c.profile));
+    ch.appendChild(el('span', 'tag', c.units + ' ' + c.unit_type));
+    ch.appendChild(el('span', 'badge ' + (c.eos ? 'ok' : 'bad'), c.eos ? 'EOS' : 'cut off'));
+    if (c.utf8_err > 0) ch.appendChild(el('span', 'badge warn', 'UTF-8: ' + c.utf8_err));
+    cd.appendChild(ch);
+    cd.appendChild(el('div', 'cand-text', c.text));
+    cands.appendChild(cd);
+  });
+  card.appendChild(cands);
+  return card;
+}
+
+// ---------- method ----------
+function renderMethod() {
+  const box = document.getElementById('method-content');
+  clear(box);
+  const meta = DATA.meta;
+  const block = (k, v) => {
+    const b = el('div', 'm-block');
+    b.appendChild(el('div', 'm-k', k));
+    b.appendChild(el('div', 'm-v', v));
+    return b;
+  };
+  box.appendChild(block('Evaluation', meta.validator));
+  box.appendChild(block('Rubric', meta.rubric_ru));
+  box.appendChild(block('Generation limit', meta.max_gen));
+  const pb = el('div', 'm-block');
+  pb.appendChild(el('div', 'm-k', 'Sampling profiles'));
+  const list = el('ul', 'm-list');
+  for (const p of DATA.sample_profiles) {
+    list.appendChild(el('li', null, p.name + ' (temp=' + p.temp + ', top_p=' + p.top_p + ')'));
+  }
+  pb.appendChild(list);
+  box.appendChild(pb);
+  box.appendChild(block('Total', meta.total_questions + ' questions × ' + meta.profiles_count + ' profiles × 3 models = ' + meta.total_candidates + ' outputs'));
+}
+
+// ---------- scope + expand/collapse ----------
+document.querySelectorAll('[data-scope]').forEach(b => {
+  b.addEventListener('click', () => {
+    state.scope = b.dataset.scope;
+    document.querySelectorAll('[data-scope]').forEach(x =>
+      x.setAttribute('aria-pressed', String(x === b)));
+    renderAll();
+  });
+});
+function setAllDetails(open) {
+  document.querySelectorAll('#inspector details.q-card').forEach(d => { d.open = open; });
+}
+document.getElementById('expand-all').addEventListener('click', () => setAllDetails(true));
+document.getElementById('collapse-all').addEventListener('click', () => setAllDetails(false));
+
+// ---------- render all ----------
+function renderAll() {
+  const stats = computeStats();
+  renderBanner(stats);
+  renderKpis(stats);
+  renderLegend();
+  renderBarChart(stats);
+  renderRadar(stats);
+  renderEosTable(stats);
+  renderPills();
+  renderInspector();
+}
+renderMethod();
+renderAll();
+
+</script>
+</body>
+</html>

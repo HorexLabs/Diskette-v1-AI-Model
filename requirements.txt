@@ -1,0 +1,4 @@
+torch>=2.1
+safetensors>=0.4
+numpy>=1.26
+onnxruntime>=1.18
